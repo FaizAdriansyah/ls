@@ -333,7 +333,7 @@
                                 <input type="text" id="manual-kpl-d" placeholder="Pilihan D (Opsional)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs">
                             </div>
                             <div class="pt-1">
-                                <span class="block text-xs font-bold text-slate-600 mb-1">Pilih Semua Kunci Jawaban yang Benar (Bisa lebih dari satu):</span>
+                                <span class="block text-xs font-bold text-slate-600 mb-1">Pilih Semua Kunci Jawaban yang Benar (Wajib lebih dari 1):</span>
                                 <div class="flex flex-wrap items-center gap-4">
                                     <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"><input type="checkbox" name="kpl-ans" value="a" class="w-4 h-4 rounded text-sky-500"> A</label>
                                     <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"><input type="checkbox" name="kpl-ans" value="b" class="w-4 h-4 rounded text-sky-500"> B</label>
@@ -684,7 +684,8 @@
             studentClass: '',
             answers: {},
             essayGrades: {},
-            isSubmitted: false
+            isSubmitted: false,
+            currentHistoryId: null
         };
 
         let historyRecords = [];
@@ -829,6 +830,20 @@
 
             const score = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
             return { correctCount, totalQuestions, score };
+        }
+
+        function syncActiveHistoryScore() {
+            if (!appState.isSubmitted || !appState.currentHistoryId) return;
+            const histIdx = historyRecords.findIndex(r => r.id === appState.currentHistoryId);
+            if (histIdx !== -1) {
+                const { correctCount, totalQuestions, score } = calculateScore();
+                historyRecords[histIdx].score = score;
+                historyRecords[histIdx].correctCount = correctCount;
+                historyRecords[histIdx].totalQuestions = totalQuestions;
+                historyRecords[histIdx].essayGrades = { ...(appState.essayGrades || {}) };
+                saveLocalHistory();
+                renderHistoryList();
+            }
         }
 
         function refreshResultBanner() {
@@ -1439,7 +1454,7 @@
 
                 const checkedBoxes = document.querySelectorAll('input[name="kpl-ans"]:checked');
                 const ansArr = Array.from(checkedBoxes).map(cb => cb.value);
-                if (ansArr.length === 0) { showToast('⚠️', 'Pilih minimal satu kunci jawaban benar!'); return; }
+                if (ansArr.length < 2) { showToast('⚠️', 'Pilihan Ganda Kompleks wajib memilih lebih dari 1 kunci jawaban benar!'); return; }
                 questionObj = { type: 'pg_kompleks', q: qText, options, ans: ansArr };
             } else if (type === 'isian') {
                 const rawAns = document.getElementById('manual-isian-ans').value.trim();
@@ -1803,8 +1818,9 @@
             appState.essayGrades[qId] = { correct: isCorrect, method: 'manual' };
             renderAllQuestions();
             refreshResultBanner();
+            syncActiveHistoryScore();
             saveProgressToLocal();
-            showToast('✅', 'Nilai manual diperbarui');
+            showToast('✅', 'Nilai manual & histori diperbarui');
         };
 
         window.gradeEssaysWithAI = async function() {
@@ -1855,8 +1871,9 @@
 
                 renderAllQuestions();
                 refreshResultBanner();
+                syncActiveHistoryScore();
                 saveProgressToLocal();
-                showToast('🤖', 'Koreksi AI selesai!');
+                showToast('🤖', 'Koreksi AI selesai & histori diperbarui!');
             } catch (e) {
                 showToast('⚠️', 'Koreksi AI gagal (Periksa API Key).');
             } finally {
@@ -1904,8 +1921,9 @@
 
                 renderAllQuestions();
                 refreshResultBanner();
+                syncActiveHistoryScore();
                 saveProgressToLocal();
-                showToast('🤖', 'Koreksi Isian AI selesai!');
+                showToast('🤖', 'Koreksi Isian AI selesai & histori diperbarui!');
             } catch (e) {
                 showToast('⚠️', 'Gagal koreksi AI.');
             }
@@ -1942,10 +1960,12 @@
                     appState.answers = data.answers || {};
                     appState.essayGrades = data.essayGrades || {};
                     appState.isSubmitted = data.isSubmitted || false;
+                    appState.currentHistoryId = data.currentHistoryId || null;
                 } else {
                     appState.answers = {};
                     appState.essayGrades = {};
                     appState.isSubmitted = false;
+                    appState.currentHistoryId = null;
                 }
             } catch(e){}
             document.getElementById('student-name').value = appState.studentName || '';
@@ -1994,12 +2014,15 @@
         function submitQuiz() {
             appState.isSubmitted = true;
             const { correctCount, totalQuestions, score } = calculateScore();
+            const newRecordId = 'loc_' + Date.now();
+            appState.currentHistoryId = newRecordId;
+
             showResultUI();
             renderAllQuestions();
             saveProgressToLocal();
 
             const newRecord = {
-                id: 'loc_' + Date.now(),
+                id: newRecordId,
                 chapterKey: currentChapter, chapterTitle: quizDataMap[currentChapter].title,
                 studentName: appState.studentName || 'Siswa', studentClass: appState.studentClass || '1',
                 score, correctCount, totalQuestions, answers: appState.answers, essayGrades: appState.essayGrades || {},
@@ -2023,7 +2046,7 @@
         window.confirmReset = function() {
             openModal('Ulangi Latihan?', 'Semua jawaban akan dikosongkan dan soal diacak ulang.', () => {
                 refreshShufflesForChapter(currentChapter);
-                appState = { studentName: appState.studentName, studentClass: appState.studentClass, answers: {}, essayGrades: {}, isSubmitted: false };
+                appState = { studentName: appState.studentName, studentClass: appState.studentClass, answers: {}, essayGrades: {}, isSubmitted: false, currentHistoryId: null };
                 document.getElementById('result-banner').classList.add('hidden');
                 document.getElementById('quiz-actions').classList.remove('hidden');
                 renderAllQuestions();
@@ -2136,6 +2159,7 @@
             appState.answers = { ...(r.answers || {}) };
             appState.essayGrades = { ...(r.essayGrades || {}) };
             appState.isSubmitted = true;
+            appState.currentHistoryId = r.id;
             document.getElementById('student-name').value = appState.studentName;
             document.getElementById('student-class').value = appState.studentClass;
             showResultUI();
