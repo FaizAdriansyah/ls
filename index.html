@@ -182,7 +182,7 @@
                         <h2 class="text-xl font-bold flex items-center gap-2">
                             <span>✨</span> Buat / Edit Paket Soal
                         </h2>
-                        <p class="text-xs text-sky-100">Impor JSON, Upload PDF otomatis dengan AI, atau susun soal manual</p>
+                        <p class="text-xs text-sky-100">Impor JSON, Upload PDF Soal / Kisi-kisi dengan AI, atau susun manual</p>
                     </div>
                     <button type="button" onclick="closeBuilderModal()" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold transition">
                         ✕
@@ -244,10 +244,38 @@
                         </button>
                     </div>
 
-                    <!-- PDF Mode Content -->
+                    <!-- PDF Mode Content (2 Mode: Soal vs Kisi-Kisi) -->
                     <div id="builder-mode-pdf" class="space-y-4 p-4 rounded-2xl bg-sky-50/40 border border-sky-100 hidden">
+                        <!-- Selector 2 Mode PDF -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Pilih File PDF Soal</label>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Pilih Jenis Dokumen PDF</label>
+                            <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl border border-sky-200">
+                                <button type="button" id="btn-pdf-type-soal" onclick="setPdfDocType('soal')" class="py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                                    <span>📝</span> <span>PDF Lembar Soal</span>
+                                </button>
+                                <button type="button" id="btn-pdf-type-kisikisi" onclick="setPdfDocType('kisikisi')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5">
+                                    <span>🎯</span> <span>PDF Kisi-Kisi</span>
+                                </button>
+                            </div>
+                            <p id="pdf-mode-desc" class="text-[11px] text-slate-500 mt-1.5">
+                                AI akan menyalin dan mengekstrak butir-butir soal yang sudah ada di dalam file PDF.
+                            </p>
+                        </div>
+
+                        <!-- Opsi Tambahan Khusus Mode Kisi-Kisi -->
+                        <div id="kisikisi-options-box" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-indigo-900">Target Jumlah Soal yang Dibuat AI:</span>
+                            <select id="kisikisi-question-count" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs font-bold text-indigo-800">
+                                <option value="10">10 Soal</option>
+                                <option value="15" selected>15 Soal</option>
+                                <option value="20">20 Soal</option>
+                                <option value="25">25 Soal</option>
+                                <option value="30">30 Soal</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Pilih File PDF</label>
                             <input type="file" id="pdf-file-input" accept="application/pdf" onchange="handlePdfFileSelected(event)"
                                 class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-500 file:text-white hover:file:bg-sky-600 cursor-pointer">
                             <p id="pdf-file-name" class="text-xs text-slate-500 mt-1 italic">Belum ada file dipilih</p>
@@ -1183,6 +1211,30 @@
         let draftBuilderQuestions = [];
         let selectedPdfBase64 = null;
         let editingCustomPkgId = null;
+        let pdfDocType = 'soal'; // 'soal' | 'kisikisi'
+
+        window.setPdfDocType = function(docType) {
+            pdfDocType = docType;
+            const btnSoal = document.getElementById('btn-pdf-type-soal');
+            const btnKisi = document.getElementById('btn-pdf-type-kisikisi');
+            const descEl = document.getElementById('pdf-mode-desc');
+            const kisiOptions = document.getElementById('kisikisi-options-box');
+            const actionBtnText = document.getElementById('btn-process-pdf-text');
+
+            if (docType === 'soal') {
+                btnSoal.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                btnKisi.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+                descEl.textContent = 'AI akan menyalin dan mengekstrak butir-butir soal yang sudah ada di dalam file PDF.';
+                kisiOptions.classList.add('hidden');
+                if (actionBtnText) actionBtnText.textContent = 'Ekstrak Soal dari PDF dengan AI';
+            } else {
+                btnKisi.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                btnSoal.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+                descEl.textContent = 'AI akan membaca indikator/materi pada PDF kisi-kisi dan membuatkan paket soal latihan lengkap beserta kunci jawabannya secara otomatis!';
+                kisiOptions.classList.remove('hidden');
+                if (actionBtnText) actionBtnText.textContent = 'Buat Paket Soal dari Kisi-Kisi dengan AI';
+            }
+        };
 
         window.openBuilderModal = function() {
             editingCustomPkgId = null;
@@ -1196,6 +1248,7 @@
             document.getElementById('pdf-file-name').textContent = 'Belum ada file dipilih';
             document.getElementById('pdf-extract-actions').classList.add('hidden');
             document.getElementById('builder-save-btn-text').textContent = 'Simpan & Gunakan Paket Soal';
+            setPdfDocType('soal');
 
             document.getElementById('builder-modal').classList.remove('hidden');
             document.getElementById('builder-modal').classList.add('flex');
@@ -1212,6 +1265,7 @@
             document.getElementById('builder-badge').value = chap.badge || '';
             document.getElementById('builder-icon-input').value = chap.icon || 'PS';
             document.getElementById('builder-save-btn-text').textContent = 'Simpan Perubahan Paket';
+            setPdfDocType('soal');
 
             draftBuilderQuestions = [];
             (chap.sections || []).forEach(sec => {
@@ -1537,14 +1591,21 @@
             const btn = document.getElementById('btn-process-pdf');
             const btnText = document.getElementById('btn-process-pdf-text');
             btn.disabled = true;
-            btnText.textContent = 'AI Membaca PDF...';
+
+            const isKisiKisi = (pdfDocType === 'kisikisi');
+            const targetCount = document.getElementById('kisikisi-question-count')?.value || '15';
+            btnText.textContent = isKisiKisi ? 'AI Menyusun Soal dari Kisi-Kisi...' : 'AI Mengekstrak Soal dari PDF...';
+
+            const promptText = isKisiKisi
+                ? `Dokumen PDF ini berisi KISI-KISI / indikator materi ujian. Buatlah sekitar ${targetCount} butir soal latihan berkualitas tinggi yang mencakup seluruh indikator pada kisi-kisi tersebut secara proporsional (campuran Pilihan Ganda 'pg', Isian Singkat 'isian', Menjodohkan 'matching', dan Uraian 'essay' sesuai tuntutan indikator). Pastikan kunci jawaban ('pgAns', 'isianAns', 'rightText', atau 'guide') diisi dengan akurat dan jelas.`
+                : `Ekstrak semua soal dari lembar soal PDF ini ke dalam format JSON terstruktur untuk latihan interaktif, lengkap dengan opsi jawaban dan kunci jawabannya.`;
 
             try {
                 const payload = {
                     contents: [{
                         role: 'user',
                         parts: [
-                            { text: 'Ekstrak semua soal dari PDF ini ke dalam format JSON terstruktur untuk latihan.' },
+                            { text: promptText },
                             { inlineData: { mimeType: 'application/pdf', data: selectedPdfBase64 } }
                         ]
                     }],
@@ -1554,6 +1615,7 @@
                             type: 'OBJECT',
                             properties: {
                                 suggestedTitle: { type: 'STRING' },
+                                suggestedSubtitle: { type: 'STRING' },
                                 questions: {
                                     type: 'ARRAY',
                                     items: {
@@ -1592,6 +1654,9 @@
                 if (parsed.suggestedTitle && !document.getElementById('builder-title').value.trim()) {
                     document.getElementById('builder-title').value = parsed.suggestedTitle;
                 }
+                if (parsed.suggestedSubtitle && !document.getElementById('builder-badge').value.trim()) {
+                    document.getElementById('builder-badge').value = parsed.suggestedSubtitle;
+                }
 
                 const extracted = (parsed.questions || []).map(item => {
                     if (item.type === 'pg') {
@@ -1608,12 +1673,12 @@
                 draftBuilderQuestions = [...draftBuilderQuestions, ...extracted];
                 renderBuilderQuestionsList();
                 switchBuilderMode('manual');
-                showToast('🎉', `Berhasil mengekstrak ${extracted.length} soal!`);
+                showToast('🎉', isKisiKisi ? `Berhasil membuat ${extracted.length} soal dari kisi-kisi!` : `Berhasil mengekstrak ${extracted.length} soal!`);
             } catch (e) {
                 showToast('⚠️', 'Gagal memproses PDF (Periksa API Key Anda).');
             } finally {
                 btn.disabled = false;
-                btnText.textContent = 'Ekstrak Soal dari PDF dengan AI';
+                btnText.textContent = isKisiKisi ? 'Buat Paket Soal dari Kisi-Kisi dengan AI' : 'Ekstrak Soal dari PDF dengan AI';
             }
         };
 
