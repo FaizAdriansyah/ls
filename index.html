@@ -266,8 +266,9 @@
                         <div id="kisikisi-options-box" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-bold text-indigo-900">Target Jumlah Soal yang Dibuat AI:</span>
                             <select id="kisikisi-question-count" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs font-bold text-indigo-800">
+                                <option value="auto" selected>✨ Otomatis (Analisis Kisi-Kisi)</option>
                                 <option value="10">10 Soal</option>
-                                <option value="15" selected>15 Soal</option>
+                                <option value="15">15 Soal</option>
                                 <option value="20">20 Soal</option>
                                 <option value="25">25 Soal</option>
                                 <option value="30">30 Soal</option>
@@ -1593,11 +1594,15 @@
             btn.disabled = true;
 
             const isKisiKisi = (pdfDocType === 'kisikisi');
-            const targetCount = document.getElementById('kisikisi-question-count')?.value || '15';
+            const targetCount = document.getElementById('kisikisi-question-count')?.value || 'auto';
             btnText.textContent = isKisiKisi ? 'AI Menyusun Soal dari Kisi-Kisi...' : 'AI Mengekstrak Soal dari PDF...';
 
+            const countInstruction = targetCount === 'auto'
+                ? 'Analisis seluruh nomor soal, bobot, atau jumlah indikator pada kisi-kisi tersebut secara cermat untuk memperkirakan dan menentukan sendiri jumlah total soal yang paling ideal dan lengkap (jika kisi-kisi mencantumkan nomor soal seperti 1-20 atau 1-30, ikuti jumlah dan bentuk soal tersebut secara persis).'
+                : `Buatlah sekitar ${targetCount} butir soal latihan berkualitas tinggi yang mencakup seluruh indikator pada kisi-kisi tersebut secara proporsional.`;
+
             const promptText = isKisiKisi
-                ? `Dokumen PDF ini berisi KISI-KISI / indikator materi ujian. Buatlah sekitar ${targetCount} butir soal latihan berkualitas tinggi yang mencakup seluruh indikator pada kisi-kisi tersebut secara proporsional (campuran Pilihan Ganda 'pg', Isian Singkat 'isian', Menjodohkan 'matching', dan Uraian 'essay' sesuai tuntutan indikator). Pastikan kunci jawaban ('pgAns', 'isianAns', 'rightText', atau 'guide') diisi dengan akurat dan jelas.`
+                ? `Dokumen PDF ini berisi KISI-KISI / indikator materi ujian. ${countInstruction} Gunakan variasi jenis soal (Pilihan Ganda 'pg', Isian Singkat 'isian', Menjodohkan 'matching', dan Uraian 'essay') sesuai tuntutan indikator. Pastikan kunci jawaban ('pgAns', 'isianAns', 'rightText', atau 'guide') diisi dengan akurat dan jelas.`
                 : `Ekstrak semua soal dari lembar soal PDF ini ke dalam format JSON terstruktur untuk latihan interaktif, lengkap dengan opsi jawaban dan kunci jawabannya.`;
 
             try {
