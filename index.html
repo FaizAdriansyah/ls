@@ -126,6 +126,25 @@
             </div>
         </div>
 
+        <!-- MODAL LOG ANTI-CHEAT -->
+        <div id="anticheat-log-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-rose-700">Log Aktivitas Anti-Cheat</h3>
+                    <button onclick="closeAntiCheatLogModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                </div>
+                <p class="text-xs text-slate-500 mb-3">Urutan dan waktu kejadian ketika siswa meninggalkan halaman/tab saat mengerjakan soal:</p>
+                <div id="anticheat-log-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
+                    <div class="text-center py-6 text-slate-400">Tidak ada catatan kecurangan.</div>
+                </div>
+                <div class="flex justify-end mt-5">
+                    <button onclick="closeAntiCheatLogModal()" class="px-4 py-2 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-xs">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- MODAL API KEY CONFIG -->
         <div id="apikey-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
             <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-indigo-100">
@@ -208,6 +227,13 @@
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Keterangan / Subtitle Paket Soal</label>
                             <input type="text" id="builder-badge" placeholder="Contoh: Kelas 4 SD • Semester 1"
                                 class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none text-xs sm:text-sm font-medium bg-white">
+                        </div>
+                        <div class="pt-1">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="builder-anticheat" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300">
+                                <span class="text-xs sm:text-sm font-bold text-slate-700">Anti-cheat</span>
+                                <span class="text-[11px] text-slate-500">(Catat waktu & jumlah keluar halaman/tab saat mengerjakan)</span>
+                            </label>
                         </div>
                     </div>
 
@@ -448,6 +474,13 @@
                         <div id="result-predicate" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 inline-block">Sempurna!</div>
                     </div>
                 </div>
+                <!-- Peringatan Potensi Kecurangan (Muncul jika Anti-cheat aktif & terdeteksi keluar) -->
+                <div id="anticheat-warning-box" class="hidden mt-4 pt-3.5 border-t border-white/25 flex flex-wrap items-center justify-between gap-2 bg-rose-600/90 px-4 py-2.5 rounded-2xl">
+                    <span id="anticheat-warning-text" class="text-xs sm:text-sm font-bold text-white">Potensi kecurangan sebanyak 0 kali.</span>
+                    <button type="button" onclick="openAntiCheatLogModal()" class="px-3 py-1 rounded-xl bg-white text-rose-700 hover:bg-rose-50 font-bold text-xs shadow-sm transition">
+                        Lihat log
+                    </button>
+                </div>
             </div>
 
             <div id="sections-dynamic-container" class="space-y-6"></div>
@@ -685,7 +718,8 @@
             answers: {},
             essayGrades: {},
             isSubmitted: false,
-            currentHistoryId: null
+            currentHistoryId: null,
+            cheatLogs: []
         };
 
         let historyRecords = [];
@@ -777,12 +811,76 @@
             appState.answers = {};
             appState.essayGrades = {};
             appState.isSubmitted = false;
+            appState.cheatLogs = [];
             document.getElementById('result-banner').classList.add('hidden');
             document.getElementById('quiz-actions').classList.remove('hidden');
 
             loadChapterDraft();
             renderAllQuestions();
             updateProgressUI();
+        };
+
+        // Anti-Cheat Visibility & Focus Tracking
+        let lastCheatTimestamp = 0;
+        let lastCheatReason = '';
+        function recordCheatEvent(reason) {
+            const chap = quizDataMap[currentChapter];
+            if (!chap || !chap.antiCheat) return;
+            if (appState.isSubmitted) return;
+            const viewQuiz = document.getElementById('view-quiz');
+            if (!viewQuiz || viewQuiz.classList.contains('hidden')) return;
+
+            const now = Date.now();
+            if (now - lastCheatTimestamp < 1200 && lastCheatReason === reason) return;
+            lastCheatTimestamp = now;
+            lastCheatReason = reason;
+
+            if (!Array.isArray(appState.cheatLogs)) appState.cheatLogs = [];
+            const timeFormatted = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateFormatted = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            appState.cheatLogs.push({
+                order: appState.cheatLogs.length + 1,
+                time: `${dateFormatted}, ${timeFormatted}`,
+                reason
+            });
+            saveProgressToLocal();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                recordCheatEvent('Hilang fokus (Berpindah tab atau meminimalkan browser)');
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            recordCheatEvent('Hilang fokus (Keluar dari jendela aplikasi)');
+        });
+
+        window.openAntiCheatLogModal = function() {
+            const listEl = document.getElementById('anticheat-log-list');
+            const logs = appState.cheatLogs || [];
+            if (logs.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-slate-400">Tidak ada catatan kecurangan.</div>`;
+            } else {
+                listEl.innerHTML = logs.map((item, idx) => `
+                    <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-100 flex items-start justify-between gap-2">
+                        <div>
+                            <span class="font-bold text-rose-700">Kejadian #${item.order || (idx + 1)}</span>
+                            <p class="text-slate-700 mt-0.5">${escapeHtml(item.reason || 'Keluar dari halaman')}</p>
+                        </div>
+                        <span class="text-[11px] font-mono font-semibold text-slate-500 bg-white px-2 py-1 rounded-lg border border-slate-200 shrink-0">${escapeHtml(item.time)}</span>
+                    </div>
+                `).join('');
+            }
+            const m = document.getElementById('anticheat-log-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeAntiCheatLogModal = function() {
+            const m = document.getElementById('anticheat-log-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
         };
 
         // Export active package as JSON file
@@ -859,6 +957,17 @@
 
             document.getElementById('result-greeting').textContent = greeting;
             document.getElementById('result-predicate').textContent = predicate;
+
+            const chap = quizDataMap[currentChapter];
+            const warnBox = document.getElementById('anticheat-warning-box');
+            const warnText = document.getElementById('anticheat-warning-text');
+            const logs = appState.cheatLogs || [];
+            if ((chap?.antiCheat || logs.length > 0) && warnBox && warnText) {
+                warnBox.classList.remove('hidden');
+                warnText.textContent = `Potensi kecurangan sebanyak ${logs.length} kali.`;
+            } else if (warnBox) {
+                warnBox.classList.add('hidden');
+            }
         }
 
         function renderAllQuestions() {
@@ -1257,6 +1366,7 @@
             document.getElementById('builder-title').value = '';
             document.getElementById('builder-badge').value = '';
             document.getElementById('builder-icon-input').value = 'NEW';
+            document.getElementById('builder-anticheat').checked = false;
             draftBuilderQuestions = [];
             selectedPdfBase64 = null;
             document.getElementById('json-import-textarea').value = '';
@@ -1276,10 +1386,13 @@
             const chap = quizDataMap[currentChapter];
             if (!chap) return;
 
+            recordCheatEvent('Mengakses editor paket soal saat ujian berlangsung');
+
             editingCustomPkgId = currentChapter;
             document.getElementById('builder-title').value = chap.title || '';
             document.getElementById('builder-badge').value = chap.badge || '';
             document.getElementById('builder-icon-input').value = chap.icon || 'PS';
+            document.getElementById('builder-anticheat').checked = Boolean(chap.antiCheat);
             document.getElementById('builder-save-btn-text').textContent = 'Simpan Perubahan Paket';
             setPdfDocType('soal');
 
@@ -1391,6 +1504,7 @@
                 if (parsed.title) document.getElementById('builder-title').value = parsed.title;
                 if (parsed.badge) document.getElementById('builder-badge').value = parsed.badge;
                 if (parsed.icon) document.getElementById('builder-icon-input').value = parsed.icon.substring(0, 4);
+                if (parsed.antiCheat !== undefined) document.getElementById('builder-anticheat').checked = Boolean(parsed.antiCheat);
 
                 const flattened = [];
                 (parsed.sections || []).forEach(sec => {
@@ -1708,6 +1822,7 @@
             const title = document.getElementById('builder-title').value.trim();
             const badge = document.getElementById('builder-badge').value.trim() || 'Paket Latihan';
             const iconVal = document.getElementById('builder-icon-input').value.trim().substring(0, 4) || 'PS';
+            const antiCheat = document.getElementById('builder-anticheat').checked;
             if (!title || draftBuilderQuestions.length === 0) { showToast('⚠️', 'Judul dan minimal 1 soal wajib diisi!'); return; }
 
             const pkgId = editingCustomPkgId ? editingCustomPkgId : ('pkg_' + Date.now());
@@ -1737,7 +1852,7 @@
                 sections.push({ type: 'E_SUBJ', title: 'Uraian / Essay', desc: 'Jawablah uraian berikut.', items: essayItems.map((it, i) => ({ id: `${pkgId}_es_${i}`, q: it.q, guide: it.guide })) });
             }
 
-            const newPackage = { title, badge, icon: iconVal, sections };
+            const newPackage = { title, badge, icon: iconVal, antiCheat, sections };
             quizDataMap[pkgId] = newPackage;
             try { localStorage.setItem(`custom_pkgs_${appId}`, JSON.stringify(quizDataMap)); } catch(e){}
 
@@ -1963,11 +2078,13 @@
                     appState.essayGrades = data.essayGrades || {};
                     appState.isSubmitted = data.isSubmitted || false;
                     appState.currentHistoryId = data.currentHistoryId || null;
+                    appState.cheatLogs = data.cheatLogs || [];
                 } else {
                     appState.answers = {};
                     appState.essayGrades = {};
                     appState.isSubmitted = false;
                     appState.currentHistoryId = null;
+                    appState.cheatLogs = [];
                 }
             } catch(e){}
             document.getElementById('student-name').value = appState.studentName || '';
@@ -2028,6 +2145,8 @@
                 chapterKey: currentChapter, chapterTitle: quizDataMap[currentChapter].title,
                 studentName: appState.studentName || 'Siswa', studentClass: appState.studentClass || '1',
                 score, correctCount, totalQuestions, answers: appState.answers, essayGrades: appState.essayGrades || {},
+                cheatLogs: [...(appState.cheatLogs || [])],
+                antiCheatEnabled: Boolean(quizDataMap[currentChapter].antiCheat),
                 submittedAt: new Date().toISOString()
             };
 
@@ -2048,7 +2167,7 @@
         window.confirmReset = function() {
             openModal('Ulangi Latihan?', 'Semua jawaban akan dikosongkan dan soal diacak ulang.', () => {
                 refreshShufflesForChapter(currentChapter);
-                appState = { studentName: appState.studentName, studentClass: appState.studentClass, answers: {}, essayGrades: {}, isSubmitted: false, currentHistoryId: null };
+                appState = { studentName: appState.studentName, studentClass: appState.studentClass, answers: {}, essayGrades: {}, isSubmitted: false, currentHistoryId: null, cheatLogs: [] };
                 document.getElementById('result-banner').classList.add('hidden');
                 document.getElementById('quiz-actions').classList.remove('hidden');
                 renderAllQuestions();
@@ -2160,6 +2279,7 @@
             appState.studentClass = r.studentClass;
             appState.answers = { ...(r.answers || {}) };
             appState.essayGrades = { ...(r.essayGrades || {}) };
+            appState.cheatLogs = [...(r.cheatLogs || [])];
             appState.isSubmitted = true;
             appState.currentHistoryId = r.id;
             document.getElementById('student-name').value = appState.studentName;
