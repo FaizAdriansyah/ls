@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Latihan Soal</title>
+    <title>Latihan Soal Interaktif</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -179,8 +179,8 @@
             <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-sky-100 overflow-hidden my-auto">
                 <div class="px-6 py-4 bg-gradient-to-r from-sky-500 to-indigo-600 text-white flex items-center justify-between shrink-0">
                     <div>
-                        <h2 class="text-xl font-bold flex items-center gap-2">
-                            <span>✨</span> Buat / Edit Paket Soal
+                        <h2 class="text-xl font-bold">
+                            Buat / Edit Paket Soal
                         </h2>
                         <p class="text-xs text-sky-100">Impor JSON, Upload PDF Soal / Kisi-kisi dengan AI, atau susun manual</p>
                     </div>
@@ -213,14 +213,14 @@
 
                     <!-- Mode Tabs -->
                     <div class="flex bg-slate-100 p-1 rounded-2xl gap-1">
-                        <button type="button" id="tab-builder-json" onclick="switchBuilderMode('json')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center gap-1.5">
-                            <span>📋</span> <span>Import JSON</span>
+                        <button type="button" id="tab-builder-json" onclick="switchBuilderMode('json')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center">
+                            <span>Import JSON</span>
                         </button>
-                        <button type="button" id="tab-builder-pdf" onclick="switchBuilderMode('pdf')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
-                            <span>📄</span> <span>Upload PDF & AI</span>
+                        <button type="button" id="tab-builder-pdf" onclick="switchBuilderMode('pdf')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center">
+                            <span>Upload PDF & AI</span>
                         </button>
-                        <button type="button" id="tab-builder-manual" onclick="switchBuilderMode('manual')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
-                            <span>✍️</span> <span id="manual-tab-label">Input Manual</span>
+                        <button type="button" id="tab-builder-manual" onclick="switchBuilderMode('manual')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center">
+                            <span id="manual-tab-label">Input Manual</span>
                         </button>
                     </div>
 
@@ -230,17 +230,17 @@
                             <label class="block text-xs font-bold text-slate-600 uppercase">Upload File JSON atau Tempel Teks</label>
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="insertJsonTemplate()" class="px-3 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold transition">
-                                    💡 Contoh Format JSON
+                                    Contoh Format JSON
                                 </button>
                                 <input type="file" id="json-file-input" accept="application/json" onchange="handleJsonFileSelected(event)" class="hidden">
                                 <button type="button" onclick="document.getElementById('json-file-input').click()" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold transition">
-                                    📂 Unggah File .json
+                                    Unggah File .json
                                 </button>
                             </div>
                         </div>
                         <textarea id="json-import-textarea" rows="5" placeholder="Tempel kode JSON paket soal di sini..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 font-mono text-xs bg-white"></textarea>
                         <button type="button" onclick="processJsonImport()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
-                            📥 Proses & Masukkan Soal dari JSON
+                            Proses & Masukkan Soal dari JSON
                         </button>
                     </div>
 
@@ -250,11 +250,11 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Pilih Jenis Dokumen PDF</label>
                             <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl border border-sky-200">
-                                <button type="button" id="btn-pdf-type-soal" onclick="setPdfDocType('soal')" class="py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-1.5">
-                                    <span>📝</span> <span>PDF Lembar Soal</span>
+                                <button type="button" id="btn-pdf-type-soal" onclick="setPdfDocType('soal')" class="py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-sm transition flex items-center justify-center">
+                                    <span>PDF Lembar Soal</span>
                                 </button>
-                                <button type="button" id="btn-pdf-type-kisikisi" onclick="setPdfDocType('kisikisi')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5">
-                                    <span>🎯</span> <span>PDF Kisi-Kisi</span>
+                                <button type="button" id="btn-pdf-type-kisikisi" onclick="setPdfDocType('kisikisi')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center">
+                                    <span>PDF Kisi-Kisi</span>
                                 </button>
                             </div>
                             <p id="pdf-mode-desc" class="text-[11px] text-slate-500 mt-1.5">
@@ -266,7 +266,7 @@
                         <div id="kisikisi-options-box" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-bold text-indigo-900">Target Jumlah Soal yang Dibuat AI:</span>
                             <select id="kisikisi-question-count" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs font-bold text-indigo-800">
-                                <option value="auto" selected>✨ Otomatis (Analisis Kisi-Kisi)</option>
+                                <option value="auto" selected>Otomatis (Analisis Kisi-Kisi)</option>
                                 <option value="10">10 Soal</option>
                                 <option value="15">15 Soal</option>
                                 <option value="20">20 Soal</option>
@@ -282,8 +282,8 @@
                             <p id="pdf-file-name" class="text-xs text-slate-500 mt-1 italic">Belum ada file dipilih</p>
                         </div>
                         <div id="pdf-extract-actions" class="hidden">
-                            <button type="button" id="btn-process-pdf" onclick="processPdfWithAI()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
-                                <span>🤖</span> <span id="btn-process-pdf-text">Ekstrak Soal dari PDF dengan AI</span>
+                            <button type="button" id="btn-process-pdf" onclick="processPdfWithAI()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center">
+                                <span id="btn-process-pdf-text">Ekstrak Soal dari PDF dengan AI</span>
                             </button>
                         </div>
                     </div>
@@ -333,7 +333,7 @@
                                 <input type="text" id="manual-kpl-d" placeholder="Pilihan D (Opsional)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs">
                             </div>
                             <div class="pt-1">
-                                <span class="block text-xs font-bold text-slate-600 mb-1">Pilih Semua Kunci Jawaban yang Benar (Wajib lebih dari 1):</span>
+                                <span class="block text-xs font-bold text-slate-600 mb-1">Pilih Kunci Jawaban yang Benar (Lebih dari 1, tidak boleh semua):</span>
                                 <div class="flex flex-wrap items-center gap-4">
                                     <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"><input type="checkbox" name="kpl-ans" value="a" class="w-4 h-4 rounded text-sky-500"> A</label>
                                     <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"><input type="checkbox" name="kpl-ans" value="b" class="w-4 h-4 rounded text-sky-500"> B</label>
@@ -384,8 +384,8 @@
                     <button type="button" onclick="closeBuilderModal()" class="px-4 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-slate-200 transition text-sm">
                         Batal
                     </button>
-                    <button type="button" onclick="saveCustomPackage()" class="px-6 py-2.5 rounded-xl font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md transition text-sm flex items-center gap-2">
-                        <span>💾</span> <span id="builder-save-btn-text">Simpan & Gunakan Paket Soal</span>
+                    <button type="button" onclick="saveCustomPackage()" class="px-6 py-2.5 rounded-xl font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md transition text-sm flex items-center justify-center">
+                        <span id="builder-save-btn-text">Simpan & Gunakan Paket Soal</span>
                     </button>
                 </div>
             </div>
@@ -435,10 +435,10 @@
 
                         <div class="mt-4 flex flex-wrap justify-center sm:justify-start gap-3">
                             <button onclick="confirmReset()" class="px-5 py-2.5 bg-white text-emerald-700 font-bold rounded-xl shadow hover:bg-emerald-50 transition text-sm">
-                                🔄 Ulangi Latihan Baru
+                                Ulangi Latihan Baru
                             </button>
                             <button onclick="switchTab('history')" class="px-5 py-2.5 bg-emerald-700/50 text-white border border-white/30 font-semibold rounded-xl hover:bg-emerald-700 transition text-sm">
-                                📜 Lihat Histori
+                                Lihat Histori
                             </button>
                         </div>
                     </div>
@@ -454,15 +454,15 @@
 
             <div id="quiz-actions" class="bg-white rounded-3xl p-5 card-shadow border border-sky-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <button onclick="confirmReset()" class="w-full sm:w-auto px-5 py-3 rounded-2xl font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition text-sm">
-                    🗑️ Reset Jawaban
+                    Reset Jawaban
                 </button>
 
                 <div class="flex flex-col sm:flex-row w-full sm:w-auto gap-3">
-                    <button onclick="manualSave()" class="w-full sm:w-auto px-5 py-3 rounded-2xl font-semibold text-sky-700 bg-sky-100 hover:bg-sky-200 transition text-sm flex items-center justify-center gap-2">
-                        <span>💾</span> Simpan Progres
+                    <button onclick="manualSave()" class="w-full sm:w-auto px-5 py-3 rounded-2xl font-semibold text-sky-700 bg-sky-100 hover:bg-sky-200 transition text-sm flex items-center justify-center">
+                        <span>Simpan Progres</span>
                     </button>
-                    <button onclick="confirmSubmit()" class="w-full sm:w-auto px-7 py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-lg shadow-sky-200 transition text-base flex items-center justify-center gap-2">
-                        <span>✨</span> Selesai & Cek Nilai
+                    <button onclick="confirmSubmit()" class="w-full sm:w-auto px-7 py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 shadow-lg shadow-sky-200 transition text-base flex items-center justify-center">
+                        <span>Selesai & Cek Nilai</span>
                     </button>
                 </div>
             </div>
@@ -472,7 +472,7 @@
         <div id="view-history" class="hidden space-y-5">
             <div class="bg-white rounded-3xl p-5 sm:p-6 card-shadow border border-sky-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-800">📜 Riwayat Pengerjaan</h2>
+                    <h2 class="text-2xl font-bold text-slate-800">Riwayat Pengerjaan</h2>
                     <p class="text-sm text-slate-500">Daftar nilai dan hasil latihan.</p>
                 </div>
                 <button onclick="switchTab('quiz')" class="px-5 py-2.5 bg-sky-500 text-white font-semibold rounded-xl hover:bg-sky-600 transition text-sm self-start sm:self-auto">
@@ -489,8 +489,8 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button id="btn-delete-selected-history" onclick="confirmDeleteSelectedHistory()" disabled
-                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-rose-600 transition flex items-center gap-1.5">
-                        <span>🗑️</span> <span>Hapus Terpilih (<span id="btn-selected-count">0</span>)</span>
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-rose-600 transition flex items-center">
+                        <span>Hapus Terpilih (<span id="btn-selected-count">0</span>)</span>
                     </button>
                     <button onclick="confirmDeleteAllHistory()"
                         class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition">
@@ -967,11 +967,11 @@
                     const aiControlsHtmlB = appState.isSubmitted ? `
                         <div class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50 via-sky-50 to-purple-50 border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="text-xs sm:text-sm text-slate-700">
-                                <span class="font-bold text-indigo-800 block">✨ Penilaian Isian Singkat (Universal)</span>
+                                <span class="font-bold text-indigo-800 block">Penilaian Isian Singkat (Universal)</span>
                                 <span>Gunakan <strong>Koreksi AI</strong> atau tombol <strong>Benar/Salah</strong> manual.</span>
                             </div>
-                            <button type="button" onclick="gradeIsianWithAI(${sIdx})" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 shrink-0">
-                                <span>🤖</span> <span id="btn-ai-isian-text">Koreksi Isian dengan AI</span>
+                            <button type="button" onclick="gradeIsianWithAI(${sIdx})" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center shrink-0">
+                                <span id="btn-ai-isian-text">Koreksi Isian dengan AI</span>
                             </button>
                         </div>
                     ` : '';
@@ -1084,11 +1084,11 @@
                     const aiControlsHtml = appState.isSubmitted ? `
                         <div class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50 via-sky-50 to-purple-50 border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="text-xs sm:text-sm text-slate-700">
-                                <span class="font-bold text-indigo-800 block">✨ Penilaian Uraian / Essay</span>
+                                <span class="font-bold text-indigo-800 block">Penilaian Uraian / Essay</span>
                                 <span>Gunakan <strong>Koreksi AI</strong> atau tombol <strong>Benar/Salah</strong> manual.</span>
                             </div>
-                            <button type="button" id="btn-ai-grade-all" onclick="gradeEssaysWithAI()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 shrink-0">
-                                <span>🤖</span> <span id="btn-ai-grade-text">Koreksi Semua dengan AI</span>
+                            <button type="button" id="btn-ai-grade-all" onclick="gradeEssaysWithAI()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center shrink-0">
+                                <span id="btn-ai-grade-text">Koreksi Semua dengan AI</span>
                             </button>
                         </div>
                     ` : '';
@@ -1238,14 +1238,14 @@
             const actionBtnText = document.getElementById('btn-process-pdf-text');
 
             if (docType === 'soal') {
-                btnSoal.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-1.5';
-                btnKisi.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+                btnSoal.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-sm transition flex items-center justify-center';
+                btnKisi.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center';
                 descEl.textContent = 'AI akan menyalin dan mengekstrak butir-butir soal yang sudah ada di dalam file PDF.';
                 kisiOptions.classList.add('hidden');
                 if (actionBtnText) actionBtnText.textContent = 'Ekstrak Soal dari PDF dengan AI';
             } else {
-                btnKisi.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
-                btnSoal.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+                btnKisi.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center justify-center';
+                btnSoal.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center';
                 descEl.textContent = 'AI akan membaca indikator/materi pada PDF kisi-kisi dan membuatkan paket soal latihan lengkap beserta kunci jawabannya secara otomatis!';
                 kisiOptions.classList.remove('hidden');
                 if (actionBtnText) actionBtnText.textContent = 'Buat Paket Soal dari Kisi-Kisi dengan AI';
@@ -1328,19 +1328,19 @@
             jsonDiv.classList.add('hidden');
             pdfDiv.classList.add('hidden');
             manualDiv.classList.add('hidden');
-            tabJson.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
-            tabPdf.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
-            tabManual.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+            tabJson.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center';
+            tabPdf.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center';
+            tabManual.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition flex items-center justify-center';
 
             if (mode === 'json') {
                 jsonDiv.classList.remove('hidden');
-                tabJson.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center gap-1.5';
+                tabJson.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center';
             } else if (mode === 'pdf') {
                 pdfDiv.classList.remove('hidden');
-                tabPdf.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center gap-1.5';
+                tabPdf.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center';
             } else {
                 manualDiv.classList.remove('hidden');
-                tabManual.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center gap-1.5';
+                tabManual.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-700 shadow-sm transition flex items-center justify-center';
             }
         };
 
@@ -1453,8 +1453,10 @@
                 const options = { a, b, c }; if (d) options.d = d;
 
                 const checkedBoxes = document.querySelectorAll('input[name="kpl-ans"]:checked');
-                const ansArr = Array.from(checkedBoxes).map(cb => cb.value);
-                if (ansArr.length < 2) { showToast('⚠️', 'Pilihan Ganda Kompleks wajib memilih lebih dari 1 kunci jawaban benar!'); return; }
+                const ansArr = Array.from(checkedBoxes).map(cb => cb.value).filter(v => options[v]);
+                const totalAvailableOpts = Object.keys(options).length;
+                if (ansArr.length < 2) { showToast('⚠️', 'PGK wajib memilih lebih dari 1 kunci jawaban!'); return; }
+                if (ansArr.length >= totalAvailableOpts) { showToast('⚠️', 'PGK tidak boleh memilih semua opsi (100%) sebagai kunci!'); return; }
                 questionObj = { type: 'pg_kompleks', q: qText, options, ans: ansArr };
             } else if (type === 'isian') {
                 const rawAns = document.getElementById('manual-isian-ans').value.trim();
