@@ -60,7 +60,7 @@
 
                 <!-- Pilihan Paket Soal -->
                 <div class="flex items-center gap-1">
-                    <select id="chapter-select" onchange="changeChapter(this.value)" class="max-w-[150px] sm:max-w-[190px] truncate px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-100 text-sky-800 border border-sky-200 focus:outline-none cursor-pointer">
+                    <select id="chapter-select" onchange="changeChapter(this.value)" class="max-w-[150px] sm:max-w-[190px] truncate px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-100 text-sky-800 border border-sky-200 focus:outline-none cursor-pointer transition">
                         <option value="bab4">Bab 4: My Number Is Ten</option>
                         <option value="bab5">Unit 5,6,7</option>
                     </select>
@@ -76,7 +76,7 @@
                     </button>
                 </div>
 
-                <button onclick="openBuilderModal()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-white shadow-sm hover:bg-emerald-600 transition flex items-center gap-1">
+                <button id="btn-create-pkg" onclick="openBuilderModal()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-white shadow-sm hover:bg-emerald-600 transition flex items-center gap-1">
                     <span>+</span> <span>Buat Paket</span>
                 </button>
 
@@ -231,7 +231,8 @@
                         <div class="pt-1">
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox" id="builder-anticheat" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300">
-                                <span class="text-xs sm:text-sm font-bold text-slate-700">Anti-cheat (Auto Fullscreen & Deteksi Keluar Tab)</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-700">Anti-cheat</span>
+                                <span class="text-[11px] text-slate-500">(Catat waktu, keluar tab, & keluar fullscreen saat mengerjakan)</span>
                             </label>
                         </div>
                     </div>
@@ -487,7 +488,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-rose-100">
                     <div>
                         <span class="inline-block px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold uppercase tracking-wider mb-1.5">
-                            Mode Anti-Cheat Aktif (Auto Fullscreen)
+                            Mode Anti-Cheat Aktif
                         </span>
                         <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Instruksi & Peringatan Sebelum Mulai</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Baca aturan berikut dengan teliti. Pencatatan aktivitas baru dimulai setelah tombol <strong>Mulai Kerjakan</strong> ditekan.</p>
@@ -497,9 +498,9 @@
                 <div class="bg-rose-50/80 border border-rose-200 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm text-slate-700">
                     <p class="font-bold text-rose-800">Aturan & Konsekuensi Selama Pengerjaan Berlangsung:</p>
                     <ul class="list-disc list-inside space-y-1.5 text-slate-700">
-                        <li>Saat tombol mulai ditekan, browser akan otomatis masuk ke mode <strong>Fullscreen (Layar Penuh)</strong>.</li>
-                        <li><strong>Jangan keluar dari mode Fullscreen, berpindah tab, meminimalkan browser, atau keluar dari jendela</strong> selama pengerjaan berlangsung.</li>
-                        <li>Setiap kali Anda keluar dari mode Fullscreen atau meninggalkan halaman, pelanggaran akan <strong>dicatat otomatis</strong> ke dalam log anti-cheat.</li>
+                        <li><strong>Jangan berpindah tab, meminimalkan browser, keluar dari fullscreen,</strong> atau keluar dari jendela/aplikasi selama soal sedang dikerjakan.</li>
+                        <li><strong>Jangan membuka editor paket soal</strong> saat sesi pengerjaan berlangsung.</li>
+                        <li>Setiap pelanggaran setelah sesi dimulai akan <strong>dicatat otomatis</strong> beserta urutan dan waktu kejadiannya.</li>
                         <li>Pastikan identitas, koneksi/perangkat, dan waktu luang Anda sudah siap sebelum menekan tombol <strong>Mulai Kerjakan</strong>.</li>
                     </ul>
                 </div>
@@ -849,6 +850,7 @@
 
             loadChapterDraft();
             syncAntiCheatGateUI();
+            updateHeaderControlsState();
             renderAllQuestions();
             updateProgressUI();
         };
@@ -861,6 +863,27 @@
             const viewQuiz = document.getElementById('view-quiz');
             if (!viewQuiz || viewQuiz.classList.contains('hidden')) return false;
             return true;
+        }
+
+        function updateHeaderControlsState() {
+            const active = isAntiCheatSessionActive();
+            const chapSelect = document.getElementById('chapter-select');
+            const exportBtn = document.getElementById('btn-export-custom-pack');
+            const editBtn = document.getElementById('btn-edit-custom-pack');
+            const delBtn = document.getElementById('btn-delete-custom-pack');
+            const createBtn = document.getElementById('btn-create-pkg');
+            const historyTabBtn = document.getElementById('btn-tab-history');
+
+            [chapSelect, exportBtn, editBtn, delBtn, createBtn, historyTabBtn].forEach(el => {
+                if (!el) return;
+                if (active) {
+                    el.disabled = true;
+                    el.classList.add('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+                } else {
+                    el.disabled = false;
+                    el.classList.remove('opacity-40', 'cursor-not-allowed', 'pointer-events-none');
+                }
+            });
         }
 
         function syncAntiCheatGateUI() {
@@ -888,21 +911,20 @@
         window.startAntiCheatSession = function() {
             appState.antiCheatStarted = true;
             syncAntiCheatGateUI();
+            updateHeaderControlsState();
             saveProgressToLocal();
-            
-            // Masuk ke Fullscreen secara otomatis
+
+            // Masuk Fullscreen otomatis
             const elem = document.documentElement;
             if (elem.requestFullscreen) {
-                elem.requestFullscreen().catch(err => {
-                    console.log("Fullscreen request was blocked or failed:", err);
-                });
-            } else if (elem.webkitRequestFullscreen) { /* Safari */
+                elem.requestFullscreen().catch(err => console.warn("Fullscreen diblokir browser", err));
+            } else if (elem.webkitRequestFullscreen) {
                 elem.webkitRequestFullscreen();
-            } else if (elem.msRequestFullscreen) { /* IE11 */
+            } else if (elem.msRequestFullscreen) {
                 elem.msRequestFullscreen();
             }
 
-            showToast('✅', 'Sesi Anti-Cheat dimulai dalam Mode Fullscreen!');
+            showToast('✅', 'Sesi Anti-Cheat dimulai. Mode Fullscreen aktif!');
         };
 
         // Anti-Cheat Visibility & Focus & Fullscreen Tracking
@@ -1355,7 +1377,7 @@
                                 feedbackHtml = `<span class="text-xs font-bold text-emerald-600 bg-emerald-100 px-2.5 py-1 rounded-lg">✓ Benar</span>`;
                             } else {
                                 inputStyle = 'border-rose-400 bg-rose-50 text-rose-900';
-                                feedbackHtml = `<span class="text-xs font-bold text-rose-600 bg-emerald-100 px-2.5 py-1 rounded-lg capitalize">Kunci: ${escapeHtml(item.ans[0])}</span>`;
+                                feedbackHtml = `<span class="text-xs font-bold text-rose-600 bg-rose-100 px-2.5 py-1 rounded-lg capitalize">Kunci: ${escapeHtml(item.ans[0])}</span>`;
                             }
                         }
 
@@ -1409,13 +1431,12 @@
                     }).join('') + `</div>`;
                 }
 
-                const displayTitle = sec.title || `Kategori ${sec.type}`;
                 const badgeSymbol = sec.type === 'E_SUBJ' ? 'III' : sec.type;
                 sectionEl.innerHTML = `
                     <div class="flex items-center gap-2.5 mb-4">
                         <span class="w-8 h-8 rounded-lg ${scheme.badge} font-bold flex items-center justify-center text-sm">${badgeSymbol}</span>
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800">${escapeHtml(displayTitle)}</h3>
+                            <h3 class="text-lg font-bold text-slate-800">${escapeHtml(sec.title)}</h3>
                             <p class="text-xs text-slate-500">${escapeHtml(sec.desc || '')}</p>
                         </div>
                     </div>
@@ -1552,86 +1573,56 @@
             }
         };
 
+        // JSON Import Logic (Updated with all 5 categories & titles)
         window.insertJsonTemplate = function() {
             const template = {
-                title: "Contoh Paket Soal Lengkap (5 Kategori)",
-                badge: "Kelas 4 SD • Semester 1",
-                icon: "SOAL",
+                title: "Contoh Paket Soal Lengkap 5 Kategori",
+                badge: "Kelas 4 SD • Ujian",
+                icon: "LENG",
                 antiCheat: true,
                 sections: [
                     {
                         type: "A",
                         title: "Pilihan Ganda",
-                        desc: "Pilihlah satu jawaban yang paling benar!",
+                        desc: "Pilih jawaban yang benar",
                         items: [
-                            {
-                                id: "pg_1",
-                                q: "Ibu kota negara Indonesia adalah...",
-                                options: {
-                                    a: "Jakarta",
-                                    b: "Bandung",
-                                    c: "Surabaya",
-                                    d: "Medan"
-                                },
-                                ans: "a"
-                            }
+                            { id: "q1", q: "Ibu kota Indonesia adalah...", options: { a: "Jakarta", b: "Bandung", c: "Surabaya", d: "Medan" }, ans: "a" }
                         ]
                     },
                     {
                         type: "A_KOMPLEKS",
                         title: "Pilihan Ganda Kompleks",
-                        desc: "Pilihlah lebih dari satu jawaban yang benar!",
+                        desc: "Pilih semua jawaban yang benar",
                         items: [
-                            {
-                                id: "pgk_1",
-                                q: "Manakah di bawah ini yang termasuk bilangan prima?",
-                                options: {
-                                    a: "2",
-                                    b: "4",
-                                    c: "5",
-                                    d: "9"
-                                },
-                                ans: ["a", "c"]
-                            }
+                            { id: "q2", q: "Manakah yang merupakan hewan mamalia? (Pilih dua)", options: { a: "Kucing", b: "Ikan Mas", c: "Paus", d: "Ayam" }, ans: ["a", "c"] }
                         ]
                     },
                     {
                         type: "B",
                         title: "Isian Singkat",
-                        desc: "Isilah titik-titik berikut dengan jawaban singkat!",
+                        desc: "Jawablah dengan singkat",
                         items: [
-                            {
-                                id: "is_1",
-                                q: "Matahari terbit dari arah...",
-                                ans: ["timur"]
-                            }
+                            { id: "q3", q: "Matahari terbit dari arah...", ans: ["timur"] }
                         ]
                     },
                     {
                         type: "C",
                         title: "Menjodohkan",
-                        desc: "Pasangkan pernyataan di sebelah kiri dengan pasangan yang tepat di sebelah kanan!",
+                        desc: "Pasangkan dengan benar",
                         optionsList: [
-                            { val: "a", label: "a. Hutan Hujan Tropis" }
+                            { val: "a", label: "a. Merah" },
+                            { val: "b", label: "b. Biru" }
                         ],
                         items: [
-                            {
-                                id: "mt_1",
-                                q: "Julukan bagi Pulau Kalimantan karena hutannya yang luas",
-                                ans: "a"
-                            }
+                            { id: "q4", num: "1", q: "Warna bendera Indonesia bagian atas", ans: "a" }
                         ]
                     },
                     {
                         type: "E_SUBJ",
                         title: "Uraian / Essay",
-                        desc: "Jawablah pertanyaan uraian berikut dengan jelas!",
+                        desc: "Jawablah uraian berikut",
                         items: [
-                            {
-                                id: "es_1",
-                                q: "Jelaskan mengapa kita harus menjaga kebersihan lingkungan sekolah!",
-                                guide: "Agar lingkungan sekolah nyaman, sehat, bersih, dan terhindar dari penyakit."
-                            }
+                            { id: "q5", q: "Jelaskan mengapa air sangat penting bagi tubuh manusia!", guide: "Menjelaskan fungsi air untuk hidrasi dan kesehatan." }
                         ]
                     }
                 ]
@@ -1662,13 +1653,6 @@
 
                 const flattened = [];
                 (parsed.sections || []).forEach(sec => {
-                    const optMap = {};
-                    if (sec.type === 'C') {
-                        (sec.optionsList || []).forEach(o => {
-                            optMap[o.val] = String(o.label || '').replace(/^[a-z]\.\s*/i, '');
-                        });
-                    }
-
                     (sec.items || []).forEach(it => {
                         if (sec.type === 'A') {
                             flattened.push({ type: 'pg', q: it.q, options: it.options || {a:'A',b:'B',c:'C'}, ans: it.ans || 'a' });
@@ -1677,7 +1661,9 @@
                         } else if (sec.type === 'B') {
                             flattened.push({ type: 'isian', q: it.q, ans: Array.isArray(it.ans) ? it.ans : [it.ans || 'jawaban'] });
                         } else if (sec.type === 'C') {
-                            flattened.push({ type: 'matching', q: it.q || it.num || 'Pertanyaan', rightText: it.rightText || optMap[it.ans] || 'Pasangan' });
+                            const matchedOpt = (sec.optionsList || []).find(o => o.val === it.ans);
+                            const rightTextVal = matchedOpt ? matchedOpt.label.replace(/^[a-z]\.\s*/, '') : 'pilihan';
+                            flattened.push({ type: 'matching', q: it.q || it.num || 'Pasangan', rightText: rightTextVal });
                         } else if (sec.type === 'E_SUBJ') {
                             flattened.push({ type: 'essay', q: it.q, guide: it.guide || '' });
                         } else {
@@ -1892,11 +1878,11 @@
             btnText.textContent = isKisiKisi ? 'AI Menyusun Soal dari Kisi-Kisi...' : 'AI Mengekstrak Soal dari PDF...';
 
             const countInstruction = targetCount === 'auto'
-                ? 'Analisis seluruh nomor soal, bobot, atau jumlah indikator pada kisi-kisi tersebut secara cermat untuk memperkirakan dan menentukan sendiri jumlah total soal yang paling ideal dan lengkap (jika kisi-kisi mencantumkan nomor soal seperti 1-20 atau 1-30, ikuti jumlah dan bentuk soal tersebut secara persis).'
+                ? 'Analisis seluruh nomor soal, bobot, atau jumlah indikator pada kisi-kisi tersebut secara cermat untuk memperkirakan dan menentukan sendiri jumlah total soal yang paling ideal dan lengkap.'
                 : `Buatlah sekitar ${targetCount} butir soal latihan berkualitas tinggi yang mencakup seluruh indikator pada kisi-kisi tersebut secara proporsional.`;
 
             const promptText = isKisiKisi
-                ? `Dokumen PDF ini berisi KISI-KISI / indikator materi ujian. ${countInstruction} Gunakan variasi jenis soal (Pilihan Ganda 'pg', Isian Singkat 'isian', Menjodohkan 'matching', dan Uraian 'essay') sesuai tuntutan indikator. Pastikan kunci jawaban ('pgAns', 'isianAns', 'rightText', atau 'guide') diisi dengan akurat dan jelas.`
+                ? `Dokumen PDF ini berisi KISI-KISI / indikator materi ujian. ${countInstruction} Gunakan variasi jenis soal (Pilihan Ganda 'pg', Isian Singkat 'isian', Menjodohkan 'matching', dan Uraian 'essay') sesuai tuntutan indikator.`
                 : `Ekstrak semua soal dari lembar soal PDF ini ke dalam format JSON terstruktur untuk latihan interaktif, lengkap dengan opsi jawaban dan kunci jawabannya.`;
 
             try {
@@ -2257,6 +2243,7 @@
             if (appState.isSubmitted) showResultUI();
             else { document.getElementById('result-banner').classList.add('hidden'); document.getElementById('quiz-actions').classList.remove('hidden'); }
             syncAntiCheatGateUI();
+            updateHeaderControlsState();
         }
 
         function triggerAutoSave() {
@@ -2302,7 +2289,15 @@
             const newRecordId = 'loc_' + Date.now();
             appState.currentHistoryId = newRecordId;
 
+            // Keluar dari fullscreen saat selesai
+            if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+
             showResultUI();
+            updateHeaderControlsState();
             renderAllQuestions();
             saveProgressToLocal();
 
@@ -2337,6 +2332,7 @@
                 document.getElementById('result-banner').classList.add('hidden');
                 document.getElementById('quiz-actions').classList.remove('hidden');
                 syncAntiCheatGateUI();
+                updateHeaderControlsState();
                 renderAllQuestions();
                 updateProgressUI();
                 saveProgressToLocal();
@@ -2453,6 +2449,7 @@
             document.getElementById('student-name').value = appState.studentName;
             document.getElementById('student-class').value = appState.studentClass;
             syncAntiCheatGateUI();
+            updateHeaderControlsState();
             showResultUI();
             renderAllQuestions();
             updateProgressUI();
@@ -2462,6 +2459,7 @@
         };
 
         window.switchTab = function(tab) {
+            if (isAntiCheatSessionActive() && tab === 'history') return; // Cegah buka histori saat ujian anti-cheat aktif
             const vQ = document.getElementById('view-quiz');
             const vH = document.getElementById('view-history');
             const bQ = document.getElementById('btn-tab-quiz');
