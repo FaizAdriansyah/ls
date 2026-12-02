@@ -1528,27 +1528,87 @@
             }
         };
 
-        // JSON Import Logic
+        // JSON Import Logic (Mencakup seluruh 5 kategori soal, masing-masing 1 contoh soal dengan title sesuai kategori)
         window.insertJsonTemplate = function() {
             const template = {
-                title: "Contoh Paket Soal Kustom",
+                title: "Contoh Paket Soal Lengkap (5 Kategori)",
                 badge: "Kelas 4 SD • Semester 1",
                 icon: "SOAL",
+                antiCheat: false,
                 sections: [
                     {
                         type: "A",
                         title: "Pilihan Ganda",
-                        desc: "Pilih jawaban yang benar",
+                        desc: "Pilihlah satu jawaban yang paling benar!",
                         items: [
-                            { id: "q1", q: "Ibu kota Indonesia adalah...", options: { a: "Jakarta", b: "Bandung", c: "Surabaya", d: "Medan" }, ans: "a" }
+                            {
+                                id: "pg_1",
+                                q: "Ibu kota negara Indonesia adalah...",
+                                options: {
+                                    a: "Jakarta",
+                                    b: "Bandung",
+                                    c: "Surabaya",
+                                    d: "Medan"
+                                },
+                                ans: "a"
+                            }
+                        ]
+                    },
+                    {
+                        type: "A_KOMPLEKS",
+                        title: "Pilihan Ganda Kompleks",
+                        desc: "Pilihlah lebih dari satu jawaban yang benar!",
+                        items: [
+                            {
+                                id: "pgk_1",
+                                q: "Manakah di bawah ini yang termasuk bilangan prima?",
+                                options: {
+                                    a: "2",
+                                    b: "4",
+                                    c: "5",
+                                    d: "9"
+                                },
+                                ans: ["a", "c"]
+                            }
                         ]
                     },
                     {
                         type: "B",
                         title: "Isian Singkat",
-                        desc: "Jawablah dengan singkat",
+                        desc: "Isilah titik-titik berikut dengan jawaban singkat!",
                         items: [
-                            { id: "q2", q: "Matahari terbit dari arah...", ans: ["timur"] }
+                            {
+                                id: "is_1",
+                                q: "Matahari terbit dari arah...",
+                                ans: ["timur"]
+                            }
+                        ]
+                    },
+                    {
+                        type: "C",
+                        title: "Menjodohkan",
+                        desc: "Pasangkan pernyataan di sebelah kiri dengan pasangan yang tepat di sebelah kanan!",
+                        optionsList: [
+                            { val: "a", label: "a. Hutan Hujan Tropis" }
+                        ],
+                        items: [
+                            {
+                                id: "mt_1",
+                                q: "Julukan bagi Pulau Kalimantan karena hutannya yang luas",
+                                ans: "a"
+                            }
+                        ]
+                    },
+                    {
+                        type: "E_SUBJ",
+                        title: "Uraian / Essay",
+                        desc: "Jawablah pertanyaan uraian berikut dengan jelas!",
+                        items: [
+                            {
+                                id: "es_1",
+                                q: "Jelaskan mengapa kita harus menjaga kebersihan lingkungan sekolah!",
+                                guide: "Agar lingkungan sekolah nyaman, sehat, bersih, dan terhindar dari penyakit."
+                            }
                         ]
                     }
                 ]
@@ -1579,6 +1639,13 @@
 
                 const flattened = [];
                 (parsed.sections || []).forEach(sec => {
+                    const optMap = {};
+                    if (sec.type === 'C') {
+                        (sec.optionsList || []).forEach(o => {
+                            optMap[o.val] = String(o.label || '').replace(/^[a-z]\.\s*/i, '');
+                        });
+                    }
+
                     (sec.items || []).forEach(it => {
                         if (sec.type === 'A') {
                             flattened.push({ type: 'pg', q: it.q, options: it.options || {a:'A',b:'B',c:'C'}, ans: it.ans || 'a' });
@@ -1586,6 +1653,8 @@
                             flattened.push({ type: 'pg_kompleks', q: it.q, options: it.options || {a:'A',b:'B',c:'C'}, ans: Array.isArray(it.ans) ? it.ans : [it.ans || 'a'] });
                         } else if (sec.type === 'B') {
                             flattened.push({ type: 'isian', q: it.q, ans: Array.isArray(it.ans) ? it.ans : [it.ans || 'jawaban'] });
+                        } else if (sec.type === 'C') {
+                            flattened.push({ type: 'matching', q: it.q || it.num || 'Pertanyaan', rightText: it.rightText || optMap[it.ans] || 'Pasangan' });
                         } else if (sec.type === 'E_SUBJ') {
                             flattened.push({ type: 'essay', q: it.q, guide: it.guide || '' });
                         } else {
